@@ -8,3 +8,5 @@ Next steps:
 - One hot encode categorical variables
 - strategys for imputing missing data
 - Predict score as a function of time
+
+For Gaia dumbass: hugher motor score = you move less
