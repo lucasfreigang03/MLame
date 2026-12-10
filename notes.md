@@ -83,4 +83,5 @@ Rows are visits sorted by age, 4–12 per patient (also in the test set, which c
    - train on the full `X_train`, predict `X_test` (step 0 of the imputation plan!)
    - format like `data/y_pred_random_obUqjcJ.csv`: columns `Index,target`, same row order as `X_test`
 
-For Gaia dumbass: hugher motor score = you move less
+For Gaia dumbass: higher motor score = you move less
+Still for Gaia: I think we use the k-folds Cross-Validation (split the data into 5 and train the model with 4/5 of it to then validate it with the remaining 1/5, that is the validation set)
