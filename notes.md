@@ -85,3 +85,31 @@ Rows are visits sorted by age, 4–12 per patient (also in the test set, which c
 
 For Gaia dumbass: higher motor score = you move less
 Still for Gaia: I think we use the k-folds Cross-Validation (split the data into 5 and train the model with 4/5 of it to then validate it with the remaining 1/5, that is the validation set)
+
+**Transformers explanation**
+
+### 1. From rows to sequences
+In the dataset, each row represents a visit. But the Transformer’s attention needs to compare visits belonging to the same patient. So the rows must be grouped into a matrix for each patient: one row per visit and one column per feature.
+The data shape becomes `(B, T, C)`:
+
+- **B**: patients in the batch; here, 6,971.
+- **T**: visits per patient; each sequence is padded to 12 visits, the maximum length.
+- **C**: features per visit; here, 22 after `impute`.
+
+### 2. The example with two patients
+Patient 7 has three visits, with `off` values of `20, 25, 30`; patient 9 has two, with values `40, 44`. To make a rectangular matrix, zeros are added where visits are missing:
+```
+patient 7: [20, 25, 30, 0]
+patient 9: [40, 44,  0, 0]
+```
+The row number identifies the patient in the matrix; the position in that row identifies the visit. The corresponding original rows are `[0, 0, 0, 1, 1]`, and the visit numbers are `[0, 1, 2, 0, 1]`.
+
+### 3. Why a mask is needed
+It’s not enough to fill missing visits with `0` and tell the model to ignore zeros: zero can be a real value. For example, a visit can genuinely have `off = 0`; after scaling, zero can also represent an average value. The *mask* distinguishes real visits from the positions added to complete the matrix:
+```
+patient 7: [1, 1, 1, 0]
+patient 9: [1, 1, 0, 0]
+```
+- `1`: real visit.
+- `0`: padding position, meaning the visit does not exist.
+The mask is used in two places: to make the Transformer ignore padded positions during attention, and to exclude them from the loss calculation.
